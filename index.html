@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pub Twelve - Karta Pića</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 15px;
+            padding-top: 70px;
+            font-size: 14px;
+        }
+        .dropdown-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+        }
+        .dropdown-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff8c42;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        .dropdown-btn:hover {
+            background: rgba(255, 140, 66, 0.2);
+            box-shadow: 0 0 15px rgba(255, 140, 66, 0.5);
+        }
+        .dropdown-btn span {
+            width: 25px;
+            height: 3px;
+            background: #ff8c42;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .dropdown-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(7px, 7px);
+        }
+        .dropdown-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .dropdown-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #ff8c42;
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 180px;
+            box-shadow: 0 10px 30px rgba(255, 140, 66, 0.4);
+        }
+        .dropdown-menu.active {
+            display: flex;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ff8c42;
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .menu-item:hover {
+            background: rgba(255, 140, 66, 0.2);
+            transform: translateX(3px);
+            box-shadow: 0 0 12px rgba(255, 140, 66, 0.3);
+        }
+        .menu-item.active {
+            background: #ff8c42;
+            color: #000;
+        }
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            align-items: center;
+        }
+        .lang-btn {
+            width: 36px;
+            height: 26px;
+            border: 2px solid #ff8c42;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .lang-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 12px #ff8c42;
+        }
+        .lang-btn.active {
+            background: #ff8c42;
+            box-shadow: 0 0 15px #ff8c42;
+        }
+        .admin-icon {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #ff8c42;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            margin-left: 8px;
+        }
+        .admin-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 12px #ff8c42;
+            background: rgba(255, 140, 66, 0.3);
+        }
+        .admin-icon.active {
+            background: #ff8c42;
+            color: #000;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-box {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #ff8c42;
+            box-shadow: 0 10px 40px rgba(255, 140, 66, 0.5);
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+        }
+        .modal-box h2 {
+            color: #ff8c42;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal-box p {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .modal-box input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #ff8c42;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .modal-box input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 140, 66, 0.5);
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .modal-btn.confirm {
+            background: #ff8c42;
+            color: #000;
+        }
+        .modal-btn.confirm:hover {
+            background: #ffa35c;
+            transform: translateY(-2px);
+        }
+        .modal-btn.cancel {
+            background: #666;
+            color: #fff;
+        }
+        .modal-btn.cancel:hover {
+            background: #888;
+        }
+        .modal-btn.delete {
+            background: #d32f2f;
+            color: #fff;
+        }
+        .modal-btn.delete:hover {
+            background: #f44336;
+        }
+        .password-error {
+            color: #ff4444;
+            margin-bottom: 10px;
+            font-size: 12px;
+            display: none;
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #ff8c42;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #000;
+            box-shadow: 0 5px 15px rgba(255, 140, 66, 0.5);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 140, 66, 0.7);
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(255, 140, 66, 0.3);
+            border: 2px solid #ff8c42;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ff8c42;
+        }
+        .logo {
+            margin-bottom: 15px;
+        }
+        .logo img {
+            max-width: 250px;
+            width: 100%;
+            height: auto;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: #fff;
+            font-style: italic;
+            font-weight: 500;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .promo-section {
+            background: linear-gradient(135deg, #ff8c42 0%, #ffa35c 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(255, 140, 66, 0.4);
+        }
+        .promo-title {
+            font-size: 22px;
+            color: #000;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .promo-items {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .admin-panel {
+            display: none;
+            background: rgba(255, 140, 66, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ff8c42;
+        }
+        .admin-panel.active {
+            display: block;
+        }
+        .admin-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 140, 66, 0.3);
+        }
+        .admin-section:last-child {
+            border-bottom: none;
+        }
+        .add-drink-form, .add-category-form {
+            display: grid;
+            gap: 12px;
+        }
+        .form-group {
+            display: grid;
+            gap: 6px;
+        }
+        .form-group label {
+            color: #ff8c42;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .form-group input,
+        .form-group select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ff8c42;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .form-group input::placeholder {
+            color: #999;
+        }
+        .add-btn {
+            background: #ff8c42;
+            color: #000;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-top: 8px;
+            transition: all 0.3s;
+        }
+        .add-btn:hover {
+            background: #ffa35c;
+            transform: translateY(-2px);
+        }
+        .logout-btn {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: #f44336;
+        }
+        .category {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .category-title {
+            font-size: 24px;
+            color: #ff8c42;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #ff8c42;
+            padding-bottom: 8px;
+            font-weight: 600;
+            flex: 1;
+        }
+        .delete-category-btn {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-left: 10px;
+            margin-bottom: 15px;
+        }
+        .delete-category-btn:hover {
+            background: #f44336;
+            transform: scale(1.05);
+        }
+        .drink-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 140, 66, 0.2);
+            transition: all 0.3s;
+        }
+        .drink-item:hover {
+            background: rgba(255, 140, 66, 0.1);
+            padding-left: 8px;
+        }
+        .drink-info {
+            flex: 1;
+        }
+        .drink-name {
+            font-size: 16px;
+            color: #fff;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .drink-description {
+            font-size: 12px;
+            color: #ccc;
+            font-style: italic;
+        }
+        .drink-price {
+            font-size: 18px;
+            color: #ff8c42;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+        .original-price {
+            font-size: 14px;
+            color: #999;
+            text-decoration: line-through;
+            margin-right: 8px;
+        }
+        .promo-price {
+            font-size: 18px;
+            color: #fff;
+            font-weight: 700;
+        }
+        .promo-badge {
+            background: #ff8c42;
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(255, 140, 66, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 15px rgba(255, 140, 66, 0.9);
+            }
+        }
+        .delete-btn {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 11px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .delete-btn:hover {
+            background: #f44336;
+            transform: scale(1.05);
+        }
+        .promo-btn {
+            background: #ff8c42;
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 11px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .promo-btn:hover {
+            background: #ffa35c;
+            transform: scale(1.05);
+        }
+        .promo-btn.active {
+            background: #4CAF50;
+        }
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .category-tag {
+            background: rgba(255, 140, 66, 0.2);
+            border: 1px solid #ff8c42;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #ff8c42;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .category-tag button {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .category-tag button:hover {
+            background: #f44336;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #ff8c42;
+            color: #ccc;
+            font-size: 12px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                padding-top: 65px;
+                font-size: 13px;
+            }
+            .container {
+                padding: 20px;
+            }
+            .logo img {
+                max-width: 200px;
+            }
+            .category-title {
+                font-size: 20px;
+            }
+            .drink-name {
+                font-size: 14px;
+            }
+            .drink-price {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="#" class="menu-item active" onclick="showSection('menu'); return false;">
+                <div class="menu-icon">🍺</div>
+                <span data-lang="sr">Karta Pića</span>
+                <span data-lang="en" style="display:none">Drinks Menu</span>
+                <span data-lang="hu" style="display:none">Itallap</span>
+            </a>
+            <a href="https://www.instagram.com/pub_twelve/" target="_blank" class="menu-item">
+                <div class="menu-icon">
+                    <svg viewBox="0 0 24 24" fill="#ff8c42">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </div>
+                <span>Instagram</span>
+            </a>
+            <a href="https://maps.app.goo.gl/NCj9YWCjuY9zrpLYA" target="_blank" class="menu-item">
+                <div class="menu-icon">
+                    <svg viewBox="0 0 24 24" fill="#ff8c42">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                </div>
+                <span>Google Maps</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="language-selector">
+        <button class="lang-btn active" onclick="changeLanguage('sr')" title="Srpski">🇷🇸</button>
+        <button class="lang-btn" onclick="changeLanguage('en')" title="English">🇬🇧</button>
+        <button class="lang-btn" onclick="changeLanguage('hu')" title="Magyar">🇭🇺</button>
+        <button class="admin-icon" onclick="showPasswordModal()" title="Admin">🔒</button>
+    </div>
+
+    <!-- Password Modal -->
+    <div class="modal" id="passwordModal">
+        <div class="modal-box">
+            <h2>
+                <span data-lang="sr">Admin Pristup</span>
+                <span data-lang="en" style="display:none">Admin Access</span>
+                <span data-lang="hu" style="display:none">Admin Hozzáférés</span>
+            </h2>
+            <p class="password-error" id="passwordError">
+                <span data-lang="sr">Pogrešna šifra!</span>
+                <span data-lang="en" style="display:none">Wrong password!</span>
+                <span data-lang="hu" style="display:none">Rossz jelszó!</span>
+            </p>
+            <input type="password" id="passwordInput" placeholder="Šifra / Password / Jelszó">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closePasswordModal()">
+                    <span data-lang="sr">Otkaži</span>
+                    <span data-lang="en" style="display:none">Cancel</span>
+                    <span data-lang="hu" style="display:none">Mégse</span>
+                </button>
+                <button class="modal-btn confirm" onclick="checkPassword()">
+                    <span data-lang="sr">Potvrdi</span>
+                    <span data-lang="en" style="display:none">Confirm</span>
+                    <span data-lang="hu" style="display:none">Megerősít</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Drink Confirmation Modal -->
+    <div class="modal" id="deleteDrinkModal">
+        <div class="modal-box">
+            <h2>
+                <span data-lang="sr">Obriši Piće</span>
+                <span data-lang="en" style="display:none">Delete Drink</span>
+                <span data-lang="hu" style="display:none">Ital Törlése</span>
+            </h2>
+            <p>
+                <span data-lang="sr">Da li želite da obrišete ovo piće sa liste?</span>
+                <span data-lang="en" style="display:none">Do you want to delete this drink from the list?</span>
+                <span data-lang="hu" style="display:none">Törli ezt az italt a listáról?</span>
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeDeleteDrinkModal()">
+                    <span data-lang="sr">Ne</span>
+                    <span data-lang="en" style="display:none">No</span>
+                    <span data-lang="hu" style="display:none">Nem</span>
+                </button>
+                <button class="modal-btn delete" onclick="confirmDeleteDrink()">
+                    <span data-lang="sr">Da</span>
+                    <span data-lang="en" style="display:none">Yes</span>
+                    <span data-lang="hu" style="display:none">Igen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Category Confirmation Modal -->
+    <div class="modal" id="deleteCategoryModal">
+        <div class="modal-box">
+            <h2>
+                <span data-lang="sr">Obriši Kategoriju</span>
+                <span data-lang="en" style="display:none">Delete Category</span>
+                <span data-lang="hu" style="display:none">Kategória Törlése</span>
+            </h2>
+            <p>
+                <span data-lang="sr">Da li želite da obrišete ovu kategoriju i sva pića u njoj?</span>
+                <span data-lang="en" style="display:none">Do you want to delete this category and all drinks in it?</span>
+                <span data-lang="hu" style="display:none">Törli ezt a kategóriát és az összes italt benne?</span>
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeDeleteCategoryModal()">
+                    <span data-lang="sr">Ne</span>
+                    <span data-lang="en" style="display:none">No</span>
+                    <span data-lang="hu" style="display:none">Nem</span>
+                </button>
+                <button class="modal-btn delete" onclick="confirmDeleteCategory()">
+                    <span data-lang="sr">Da</span>
+                    <span data-lang="en" style="display:none">Yes</span>
+                    <span data-lang="hu" style="display:none">Igen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Promo Modal -->
+    <div class="modal" id="promoModal">
+        <div class="modal-box">
+            <h2>
+                <span data-lang="sr">Akcija</span>
+                <span data-lang="en" style="display:none">Promotion</span>
+                <span data-lang="hu" style="display:none">Akció</span>
+            </h2>
+            <p id="promoQuestion">
+                <span data-lang="sr">Da li želite da stavite ovo piće na akciju?</span>
+                <span data-lang="en" style="display:none">Do you want to put this drink on promotion?</span>
+                <span data-lang="hu" style="display:none">Akciós legyen ez az ital?</span>
+            </p>
+            <div id="promoPriceSection" style="display:none; margin: 15px 0;">
+                <label style="color: #ff8c42; font-size: 12px; font-weight: 600; display: block; margin-bottom: 5px;">
+                    <span data-lang="sr">Akcijska cena (RSD)</span>
+                    <span data-lang="en" style="display:none">Promo price (RSD)</span>
+                    <span data-lang="hu" style="display:none">Akciós ár (RSD)</span>
+                </label>
+                <input type="number" id="promoPrice" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ff8c42; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 14px; font-family: 'Poppins', sans-serif;">
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closePromoModal()">
+                    <span data-lang="sr">Otkaži</span>
+                    <span data-lang="en" style="display:none">Cancel</span>
+                    <span data-lang="hu" style="display:none">Mégse</span>
+                </button>
+                <button class="modal-btn confirm" onclick="confirmPromo()">
+                    <span data-lang="sr">Potvrdi</span>
+                    <span data-lang="en" style="display:none">Confirm</span>
+                    <span data-lang="hu" style="display:none">Megerősít</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="scrollToTop()" title="Nazad na vrh">↑</button>
+
+    <div class="container" id="top">
+        <div class="header">
+            <div class="logo">
+                <img src="logo.png" alt="Pub Twelve">
+            </div>
+            <div class="subtitle" data-lang="sr">Karta Pića</div>
+            <div class="subtitle" data-lang="en" style="display:none">Drinks Menu</div>
+            <div class="subtitle" data-lang="hu" style="display:none">Itallap</div>
+        </div>
+
+        <div class="section active" id="menuSection">
+            <div class="admin-panel" id="adminPanel">
+                <button class="logout-btn" onclick="logout()">
+                    <span data-lang="sr">🔓 Izloguj se</span>
+                    <span data-lang="en" style="display:none">🔓 Logout</span>
+                    <span data-lang="hu" style="display:none">🔓 Kijelentkezés</span>
+                </button>
+
+                <!-- Add Category Section -->
+                <div class="admin-section">
+                    <h3 style="color: #ff8c42; margin-bottom: 12px; font-size: 16px;">
+                        <span data-lang="sr">Dodaj Novu Kategoriju</span>
+                        <span data-lang="en" style="display:none">Add New Category</span>
+                        <span data-lang="hu" style="display:none">Új Kategória</span>
+                    </h3>
+                    <div class="add-category-form">
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Naziv kategorije</span>
+                                <span data-lang="en" style="display:none">Category name</span>
+                                <span data-lang="hu" style="display:none">Kategória neve</span>
+                            </label>
+                            <input type="text" id="newCategoryName" placeholder="Npr. Pivo">
+                        </div>
+                        <button class="add-btn" onclick="addCategory()">
+                            <span data-lang="sr">Dodaj Kategoriju</span>
+                            <span data-lang="en" style="display:none">Add Category</span>
+                            <span data-lang="hu" style="display:none">Kategória Hozzáadása</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Drink Section -->
+                <div class="admin-section">
+                    <h3 style="color: #ff8c42; margin-bottom: 12px; font-size: 16px;">
+                        <span data-lang="sr">Dodaj Novo Piće</span>
+                        <span data-lang="en" style="display:none">Add New Drink</span>
+                        <span data-lang="hu" style="display:none">Új Ital Hozzáadása</span>
+                    </h3>
+                    <div class="add-drink-form">
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Kategorija</span>
+                                <span data-lang="en" style="display:none">Category</span>
+                                <span data-lang="hu" style="display:none">Kategória</span>
+                            </label>
+                            <select id="categorySelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Naziv pića</span>
+                                <span data-lang="en" style="display:none">Drink name</span>
+                                <span data-lang="hu" style="display:none">Ital neve</span>
+                            </label>
+                            <input type="text" id="drinkName" placeholder="Npr. Jelen Pivo">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Opis (litreža, opciono)</span>
+                                <span data-lang="en" style="display:none">Description (volume, optional)</span>
+                                <span data-lang="hu" style="display:none">Leírás (űrtartalom, opcionális)</span>
+                            </label>
+                            <input type="text" id="drinkDesc" placeholder="0.5l">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Cena (RSD)</span>
+                                <span data-lang="en" style="display:none">Price (RSD)</span>
+                                <span data-lang="hu" style="display:none">Ár (RSD)</span>
+                            </label>
+                            <input type="number" id="price" placeholder="350">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <span data-lang="sr">Akcija?</span>
+                                <span data-lang="en" style="display:none">On Sale?</span>
+                                <span data-lang="hu" style="display:none">Akció?</span>
+                            </label>
+                            <select id="promo">
+                                <option value="false">Ne / No / Nem</option>
+                                <option value="true">Da / Yes / Igen</option>
+                            </select>
+                        </div>
+                        <button class="add-btn" onclick="addDrink()">
+                            <span data-lang="sr">Dodaj Piće</span>
+                            <span data-lang="en" style="display:none">Add Drink</span>
+                            <span data-lang="hu" style="display:none">Ital Hozzáadása</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="promo-section" id="promoSection" style="display:none">
+                <div class="promo-title">
+                    <span data-lang="sr">🔥 Akcije 🔥</span>
+                    <span data-lang="en" style="display:none">🔥 Special Offers 🔥</span>
+                    <span data-lang="hu" style="display:none">🔥 Akciók 🔥</span>
+                </div>
+                <div class="promo-items" id="promoItems"></div>
+            </div>
+
+            <div class="menu-content" id="menuContent"></div>
+        </div>
+
+        <div class="footer">
+            <p>Pub Twelve | Prijatno! | Enjoy! | Jó étvágyat!</p>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'sr';
+        let isAdminLoggedIn = false;
+        const ADMIN_PASSWORD = 'momosatovi';
+        let drinkToDelete = null;
+        let categoryToDelete = null;
+        let drinkToPromo = null;
+        
+        let categories = JSON.parse(localStorage.getItem('pubTwelveCategories')) || ['Pivo', 'Vino', 'Žestoka', 'Kokteli', 'Bezalkoholna'];
+        
+        let drinks = JSON.parse(localStorage.getItem('pubTwelveDrinks')) || [
+            {category: 'Pivo', name: 'Jelen', description: '0.5l', price: 320, originalPrice: 320, promo: false},
+            {category: 'Pivo', name: 'Zaječarsko', description: '0.5l', price: 250, originalPrice: 300, promo: true},
+            {category: 'Pivo', name: 'Lav', description: '0.5l', price: 320, originalPrice: 320, promo: false},
+            {category: 'Pivo', name: 'Heineken', description: '0.33l', price: 350, originalPrice: 350, promo: false},
+            {category: 'Pivo', name: 'Corona', description: '0.33l', price: 400, originalPrice: 400, promo: false},
+            {category: 'Vino', name: 'Belo Vino', description: '0.2l', price: 350, originalPrice: 350, promo: false},
+            {category: 'Vino', name: 'Crno Vino', description: '0.2l', price: 350, originalPrice: 350, promo: false},
+            {category: 'Vino', name: 'Rose Vino', description: '0.2l', price: 350, originalPrice: 350, promo: false},
+            {category: 'Vino', name: 'Chardonnay', description: '0.75l', price: 2500, originalPrice: 2500, promo: false},
+            {category: 'Žestoka', name: 'Rakija', description: '0.05l', price: 200, originalPrice: 200, promo: false},
+            {category: 'Žestoka', name: 'Votka', description: '0.05l', price: 220, originalPrice: 220, promo: false},
+            {category: 'Žestoka', name: 'Viski', description: '0.05l', price: 350, originalPrice: 350, promo: false},
+            {category: 'Žestoka', name: 'Džin', description: '0.05l', price: 300, originalPrice: 300, promo: false},
+            {category: 'Žestoka', name: 'Tequila', description: '0.05l', price: 300, originalPrice: 350, promo: true},
+            {category: 'Kokteli', name: 'Mojito', description: '', price: 600, originalPrice: 600, promo: false},
+            {category: 'Kokteli', name: 'Cuba Libre', description: '', price: 550, originalPrice: 550, promo: false},
+            {category: 'Kokteli', name: 'Sex on the Beach', description: '', price: 650, originalPrice: 650, promo: false},
+            {category: 'Kokteli', name: 'Margarita', description: '', price: 600, originalPrice: 700, promo: true},
+            {category: 'Bezalkoholna', name: 'Coca Cola', description: '0.33l', price: 180, originalPrice: 180, promo: false},
+            {category: 'Bezalkoholna', name: 'Fanta', description: '0.33l', price: 180, originalPrice: 180, promo: false},
+            {category: 'Bezalkoholna', name: 'Sprite', description: '0.33l', price: 180, originalPrice: 180, promo: false},
+            {category: 'Bezalkoholna', name: 'Cedevita', description: '0.3l', price: 150, originalPrice: 150, promo: false},
+            {category: 'Bezalkoholna', name: 'Rosa', description: '0.33l', price: 120, originalPrice: 120, promo: false}
+        ];
+
+        const promoText = {
+            sr: 'Akcija',
+            en: 'Sale',
+            hu: 'Akció'
+        };
+
+        const categoryTranslations = {
+            sr: {},  // Serbian uses original names
+            en: {
+                'Pivo': 'Beer',
+                'Vino': 'Wine',
+                'Žestoka': 'Spirits',
+                'Kokteli': 'Cocktails',
+                'Bezalkoholna': 'Soft Drinks'
+            },
+            hu: {
+                'Pivo': 'Sör',
+                'Vino': 'Bor',
+                'Žestoka': 'Szeszes Italok',
+                'Kokteli': 'Koktélok',
+                'Bezalkoholna': 'Üdítők'
+            }
+        };
+
+        function getCategoryName(category) {
+            if (currentLang === 'sr') return category;
+            return categoryTranslations[currentLang][category] || category;
+        }
+
+        function toggleDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            const btn = document.querySelector('.dropdown-btn');
+            menu.classList.toggle('active');
+            btn.classList.toggle('active');
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.dropdown-container');
+            if (!dropdown.contains(event.target)) {
+                document.getElementById('dropdownMenu').classList.remove('active');
+                document.querySelector('.dropdown-btn').classList.remove('active');
+            }
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section + 'Section').classList.add('active');
+            
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            toggleDropdown();
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
+            });
+            
+            renderMenu();
+        }
+
+        function showPasswordModal() {
+            if (isAdminLoggedIn) {
+                logout();
+            } else {
+                document.getElementById('passwordModal').classList.add('active');
+                document.getElementById('passwordInput').focus();
+                document.getElementById('passwordError').style.display = 'none';
+            }
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminPanel').classList.add('active');
+                document.querySelector('.admin-icon').classList.add('active');
+                document.querySelector('.admin-icon').textContent = '🔓';
+                closePasswordModal();
+                updateCategorySelect();
+                renderMenu();
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        function logout() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminPanel').classList.remove('active');
+            document.querySelector('.admin-icon').classList.remove('active');
+            document.querySelector('.admin-icon').textContent = '🔒';
+            renderMenu();
+        }
+
+        function addCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            if (!name) {
+                alert('Molimo unesite naziv kategorije! / Please enter category name! / Kérjük, adja meg a kategória nevét!');
+                return;
+            }
+            if (categories.includes(name)) {
+                alert('Ova kategorija već postoji! / This category already exists! / Ez a kategória már létezik!');
+                return;
+            }
+            categories.push(name);
+            saveCategories();
+            updateCategorySelect();
+            renderMenu();
+            document.getElementById('newCategoryName').value = '';
+        }
+
+        function showDeleteCategoryModal(category) {
+            categoryToDelete = category;
+            document.getElementById('deleteCategoryModal').classList.add('active');
+        }
+
+        function closeDeleteCategoryModal() {
+            document.getElementById('deleteCategoryModal').classList.remove('active');
+            categoryToDelete = null;
+        }
+
+        function confirmDeleteCategory() {
+            if (categoryToDelete) {
+                drinks = drinks.filter(d => d.category !== categoryToDelete);
+                categories = categories.filter(c => c !== categoryToDelete);
+                saveDrinks();
+                saveCategories();
+                updateCategorySelect();
+                renderMenu();
+                closeDeleteCategoryModal();
+            }
+        }
+
+        function updateCategorySelect() {
+            const select = document.getElementById('categorySelect');
+            select.innerHTML = categories.map(cat => 
+                `<option value="${cat}">${cat}</option>`
+            ).join('');
+        }
+
+        function scrollToTop() {
+            document.getElementById('top').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function showPromoModal(index) {
+            drinkToPromo = index;
+            const drink = drinks[index];
+            const modal = document.getElementById('promoModal');
+            const priceSection = document.getElementById('promoPriceSection');
+            const question = document.getElementById('promoQuestion');
+            
+            if (drink.promo) {
+                // Currently on promo - ask if they want to remove it
+                question.innerHTML = `
+                    <span data-lang="sr">Da li želite da uklonite akciju?</span>
+                    <span data-lang="en" style="display:none">Remove promotion?</span>
+                    <span data-lang="hu" style="display:none">Eltávolítja az akciót?</span>
+                `;
+                document.querySelectorAll('[data-lang]').forEach(el => {
+                    el.style.display = el.getAttribute('data-lang') === currentLang ? '' : 'none';
+                });
+                priceSection.style.display = 'none';
+            } else {
+                // Not on promo - ask if they want to add it
+                question.innerHTML = `
+                    <span data-lang="sr">Da li želite da stavite ovo piće na akciju?</span>
+                    <span data-lang="en" style="display:none">Put this drink on promotion?</span>
+                    <span data-lang="hu" style="display:none">Akciós legyen ez az ital?</span>
+                `;
+                document.querySelectorAll('[data-lang]').forEach(el => {
+                    el.style.display = el.getAttribute('data-lang') === currentLang ? '' : 'none';
+                });
+                priceSection.style.display = 'block';
+                document.getElementById('promoPrice').value = drink.price;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closePromoModal() {
+            document.getElementById('promoModal').classList.remove('active');
+            drinkToPromo = null;
+        }
+
+        function confirmPromo() {
+            if (drinkToPromo !== null) {
+                const drink = drinks[drinkToPromo];
+                
+                if (drink.promo) {
+                    // Remove promo - restore original price
+                    drink.promo = false;
+                    drink.price = drink.originalPrice;
+                } else {
+                    // Add promo
+                    const newPrice = parseFloat(document.getElementById('promoPrice').value);
+                    if (!newPrice || newPrice >= drink.price) {
+                        alert('Akcijska cena mora biti manja od originalne! / Promo price must be lower! / Az akciós árnak alacsonyabbnak kell lennie!');
+                        return;
+                    }
+                    drink.originalPrice = drink.price;
+                    drink.price = newPrice;
+                    drink.promo = true;
+                }
+                
+                saveDrinks();
+                renderMenu();
+                closePromoModal();
+            }
+        }
+
+        function addDrink() {
+            const category = document.getElementById('categorySelect').value;
+            const name = document.getElementById('drinkName').value;
+            const description = document.getElementById('drinkDesc').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const promo = document.getElementById('promo').value === 'true';
+
+            if (!name || !price) {
+                alert('Molimo unesite naziv i cenu! / Please enter name and price! / Kérjük, adja meg a nevet és az árat!');
+                return;
+            }
+
+            const newDrink = {
+                category,
+                name,
+                description,
+                price,
+                originalPrice: price,
+                promo
+            };
+
+            drinks.push(newDrink);
+            saveDrinks();
+            renderMenu();
+
+            document.getElementById('drinkName').value = '';
+            document.getElementById('drinkDesc').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('promo').value = 'false';
+        }
+
+        function showDeleteDrinkModal(index) {
+            drinkToDelete = index;
+            document.getElementById('deleteDrinkModal').classList.add('active');
+        }
+
+        function closeDeleteDrinkModal() {
+            document.getElementById('deleteDrinkModal').classList.remove('active');
+            drinkToDelete = null;
+        }
+
+        function confirmDeleteDrink() {
+            if (drinkToDelete !== null) {
+                drinks.splice(drinkToDelete, 1);
+                saveDrinks();
+                renderMenu();
+                closeDeleteDrinkModal();
+            }
+        }
+
+        function saveDrinks() {
+            localStorage.setItem('pubTwelveDrinks', JSON.stringify(drinks));
+        }
+
+        function saveCategories() {
+            localStorage.setItem('pubTwelveCategories', JSON.stringify(categories));
+        }
+
+        function renderMenu() {
+            const menuContent = document.getElementById('menuContent');
+            const promoItems = document.getElementById('promoItems');
+            const promoSection = document.getElementById('promoSection');
+            
+            const promoDrinks = drinks.filter(d => d.promo);
+            if (promoDrinks.length > 0) {
+                promoSection.style.display = 'block';
+                promoItems.innerHTML = promoDrinks.map((drink) => {
+                    const actualIndex = drinks.indexOf(drink);
+                    return `
+                        <div class="drink-item">
+                            <div class="drink-info">
+                                <div class="drink-name">${drink.name}</div>
+                                ${drink.description ? `<div class="drink-description">${drink.description}</div>` : ''}
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                ${drink.promo && drink.originalPrice !== drink.price ? 
+                                    `<span class="original-price">${drink.originalPrice} RSD</span><span class="promo-price">${drink.price} RSD</span>` : 
+                                    `<div class="drink-price">${drink.price} RSD</div>`
+                                }
+                                ${isAdminLoggedIn ? `<button class="promo-btn ${drink.promo ? 'active' : ''}" onclick="showPromoModal(${actualIndex})">🔥</button>` : ''}
+                                ${isAdminLoggedIn ? `<button class="delete-btn" onclick="showDeleteDrinkModal(${actualIndex})">✕</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                promoSection.style.display = 'none';
+            }
+            
+            let html = '';
+            categories.forEach(category => {
+                const categoryDrinks = drinks.filter(d => d.category === category);
+                if (categoryDrinks.length === 0 && !isAdminLoggedIn) return;
+                
+                html += `
+                    <div class="category">
+                        <div class="category-header">
+                            <h2 class="category-title">${getCategoryName(category)}</h2>
+                            ${isAdminLoggedIn ? `<button class="delete-category-btn" onclick="showDeleteCategoryModal('${category}')">✕ Obriši</button>` : ''}
+                        </div>
+                        ${categoryDrinks.map(drink => {
+                            const actualIndex = drinks.indexOf(drink);
+                            return `
+                                <div class="drink-item">
+                                    <div class="drink-info">
+                                        <div class="drink-name">
+                                            ${drink.name}
+                                            ${drink.promo ? `<span class="promo-badge">${promoText[currentLang]}</span>` : ''}
+                                        </div>
+                                        ${drink.description ? `<div class="drink-description">${drink.description}</div>` : ''}
+                                    </div>
+                                    <div style="display: flex; align-items: center;">
+                                        ${drink.promo && drink.originalPrice !== drink.price ? 
+                                            `<span class="original-price">${drink.originalPrice} RSD</span><span class="promo-price">${drink.price} RSD</span>` : 
+                                            `<div class="drink-price">${drink.price} RSD</div>`
+                                        }
+                                        ${isAdminLoggedIn ? `<button class="promo-btn ${drink.promo ? 'active' : ''}" onclick="showPromoModal(${actualIndex})">🔥</button>` : ''}
+                                        ${isAdminLoggedIn ? `<button class="delete-btn" onclick="showDeleteDrinkModal(${actualIndex})">✕</button>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            });
+            
+            menuContent.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+            updateCategorySelect();
+            renderMenu();
+        });
+    </script>
+</body>
+</html>
